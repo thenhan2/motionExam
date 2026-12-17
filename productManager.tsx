@@ -69,12 +69,12 @@ function productManager() {
             />
             <FlatList
                 data={DATA}
-                renderItem={({item}) => <Item title={item.title} />}
+                renderItem={({item}) => <Item title={item.price} />}
                 keyExtractor={item => item.id}
             />
             <FlatList
                 data={DATA}
-                renderItem={({item}) => <Item title={item.title} />}
+                renderItem={({item}) => <Item title={item.stock} />}
                 keyExtractor={item => item.id}
             />
         </View>
