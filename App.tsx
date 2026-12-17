@@ -1,36 +1,85 @@
-import React from 'react';
-import {Platform, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {useState} from 'react';
+import {NativeEventEmitter, NativeModules, StyleSheet, Text, TouchableHighlight, View} from 'react-native';
+import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
 
-const TOP_INSET =
-  Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
+const App = () => {
+  const {MotionModule} = NativeModules;
+  const [isTracking, setTracking] = useState<boolean>(false);
+  if (isTracking == true){
+    MotionModule.startTracking();
+  }else{
+    MotionModule.stopTracking();
+  }
+  const stoptracking = () => setTracking(MotionModule.stopTracking());
+  const startTracking = () => setTracking(MotionModule.startTracking());
 
-export default function App() {
+  useEffect(() => {
+    const eventEmitter = new NativeEventEmitter(NativeModules.ToastExample);
+    let eventListener = eventEmitter.addListener('Motionexam', event => {
+      event.MotionModule(); // "someValue"
+    });
+
+    // Removes the listener once unmounted
+    return () => {
+      eventListener.remove();
+    };
+  }, []);
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-      <Text style={styles.title}>CSW 434 Final Exam</Text>
-      <Text style={styles.subtitle}>
-        Initial React Native Android project is ready. Start coding in App.tsx.
-      </Text>
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View>
+          <Text style={styles.title}>Motion Sensor Stracker</Text>
+          <Text>x: {MotionModule?.x?? ""}</Text>
+          <Text>y: {MotionModule?.y?? ""}</Text>
+          <Text>z: {MotionModule?.z?? ""}</Text>
+          <Text>Magnitude: {MotionModule?.registered?? ""}</Text>
+          <Text>Skake Count: {MotionModule?.count?? ""}</Text>
+        </View>
+        <TouchableHighlight onPress={startTracking}>
+          <View style={styles.button}>
+            <Text>START TRACKING</Text>
+          </View>
+        </TouchableHighlight>
+
+        <TouchableHighlight onPress={stoptracking}>
+          <View style={styles.button}>
+            <Text>STOP TRACKING</Text>
+          </View>
+        </TouchableHighlight>
+        <View style={styles.countContainer}>
+          <Text style={styles.countText}>{count || null}</Text>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
-    paddingTop: TOP_INSET + 24,
-    paddingHorizontal: 24,
-    gap: 12,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
   },
-  title: {
-    fontSize: 24,
+  button: {
+    alignItems: 'center',
+    backgroundColor: '#DDDDDD',
+    padding: 10,
+  },
+  countContainer: {
+    alignItems: 'center',
+    padding: 10,
+  },
+  countText: {
+    color: '#FF00FF',
+  },
+  title:{
+    color: '#0000',
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#111111',
   },
-  subtitle: {
-    fontSize: 15,
-    color: '#444444',
-  },
+  Text:{
+    color: '#000',
+  }
 });
+
+export default App;
