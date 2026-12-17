@@ -52,7 +52,31 @@ function productManager() {
             <button>Fetch JSON</button>
             <TextInput placeholder='import FireStore'></TextInput>
             <Text>Downloaded:</Text>
-            
+            <FlatList
+                data={DATA}
+                renderItem={({item}) => <Item title={item.id} />}
+                keyExtractor={item => item.id}
+            />
+            <FlatList
+                data={DATA}
+                renderItem={({item}) => <Item title={item.name} />}
+                keyExtractor={item => item.id}
+            />
+            <FlatList
+                data={DATA}
+                renderItem={({item}) => <Item title={item.title} />}
+                keyExtractor={item => item.id}
+            />
+            <FlatList
+                data={DATA}
+                renderItem={({item}) => <Item title={item.title} />}
+                keyExtractor={item => item.id}
+            />
+            <FlatList
+                data={DATA}
+                renderItem={({item}) => <Item title={item.title} />}
+                keyExtractor={item => item.id}
+            />
         </View>
         <View style={styles.countContainer}>
           <Text>Count: {count}</Text>
